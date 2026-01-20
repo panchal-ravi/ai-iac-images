@@ -1,0 +1,44 @@
+# DevContainer
+.devcontainer.json
+devcontainer.json
+
+# Docker build artifacts
+*.tar
+*.tar.gz
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Build directories
+build/
+dist/
+target/
+
+# Package managers
+node_modules/
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
