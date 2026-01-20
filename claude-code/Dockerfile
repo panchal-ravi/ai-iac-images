@@ -1,4 +1,4 @@
-FROM srlynch1/terraform-ai-tools:latest
+FROM panchalravi/agent-sandbox:base
 
 RUN npm install -g @anthropic-ai/claude-code ccstatusline && \
     npm cache clean --force

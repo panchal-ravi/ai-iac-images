@@ -1,4 +1,4 @@
-FROM panchalravi/terraform-ai-tools:latest
+FROM panchalravi/agent-sandbox:base
 
 ARG COPILOT_VERSION=0.0.380
 
