@@ -1,6 +1,6 @@
 FROM panchalravi/agent-sandbox:base
 
-ARG COPILOT_VERSION=0.0.380
+ARG COPILOT_VERSION=0.0.398
 
 RUN npm install -g @github/copilot@${COPILOT_VERSION} && \
     npm cache clean --force
