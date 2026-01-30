@@ -17,17 +17,32 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    outputs:
+      changes: ${{ steps.changes.outputs.base }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for changes
+        id: changes
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            base:
+              - 'base-image/**'
 
       - name: Set up QEMU
+        if: steps.changes.outputs.base == 'true'
         uses: docker/setup-qemu-action@v3
 
       - name: Set up Docker Buildx
+        if: steps.changes.outputs.base == 'true'
         uses: docker/setup-buildx-action@v3
 
       - name: Log in to Docker Hub
+        if: steps.changes.outputs.base == 'true'
         uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
@@ -35,6 +50,7 @@ jobs:
           password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Build and push base image
+        if: steps.changes.outputs.base == 'true'
         uses: docker/build-push-action@v6
         with:
           context: ./base-image
@@ -43,6 +59,10 @@ jobs:
           tags: ${{ env.IMAGE_NAME }}:base
           cache-from: type=registry,ref=${{ env.IMAGE_NAME }}:base
           cache-to: type=inline
+
+      - name: Skip base image build
+        if: steps.changes.outputs.base != 'true'
+        run: echo "No changes detected in base-image directory, skipping build"
 
   # Build Claude and GitHub Copilot images in parallel after base image completes
   build-claude:
@@ -54,14 +74,28 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for changes
+        id: changes
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            claude:
+              - 'claude-code/**'
+              - 'base-image/**'
 
       - name: Set up QEMU
+        if: steps.changes.outputs.claude == 'true'
         uses: docker/setup-qemu-action@v3
 
       - name: Set up Docker Buildx
+        if: steps.changes.outputs.claude == 'true'
         uses: docker/setup-buildx-action@v3
 
       - name: Log in to Docker Hub
+        if: steps.changes.outputs.claude == 'true'
         uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
@@ -69,6 +103,7 @@ jobs:
           password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Build and push Claude Code image
+        if: steps.changes.outputs.claude == 'true'
         uses: docker/build-push-action@v6
         with:
           context: ./claude-code
@@ -77,6 +112,10 @@ jobs:
           tags: ${{ env.IMAGE_NAME }}:claude
           cache-from: type=registry,ref=${{ env.IMAGE_NAME }}:claude
           cache-to: type=inline
+
+      - name: Skip Claude Code image build
+        if: steps.changes.outputs.claude != 'true'
+        run: echo "No changes detected in claude-code or base-image directories, skipping build"
 
   build-github-copilot:
     name: Build GitHub Copilot Image
@@ -87,14 +126,28 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for changes
+        id: changes
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            copilot:
+              - 'github-copilot/**'
+              - 'base-image/**'
 
       - name: Set up QEMU
+        if: steps.changes.outputs.copilot == 'true'
         uses: docker/setup-qemu-action@v3
 
       - name: Set up Docker Buildx
+        if: steps.changes.outputs.copilot == 'true'
         uses: docker/setup-buildx-action@v3
 
       - name: Log in to Docker Hub
+        if: steps.changes.outputs.copilot == 'true'
         uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
@@ -102,6 +155,7 @@ jobs:
           password: ${{ secrets.DOCKER_PASSWORD }}
 
       - name: Build and push GitHub Copilot image
+        if: steps.changes.outputs.copilot == 'true'
         uses: docker/build-push-action@v6
         with:
           context: ./github-copilot
@@ -110,3 +164,7 @@ jobs:
           tags: ${{ env.IMAGE_NAME }}:github-copilot
           cache-from: type=registry,ref=${{ env.IMAGE_NAME }}:github-copilot
           cache-to: type=inline
+
+      - name: Skip GitHub Copilot image build
+        if: steps.changes.outputs.copilot != 'true'
+        run: echo "No changes detected in github-copilot or base-image directories, skipping build"
